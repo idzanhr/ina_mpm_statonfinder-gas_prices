@@ -90,19 +90,6 @@ button, input, select, textarea { font: inherit; color: inherit; }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .when-dark { display: block; }
 :root:has(> head > meta[name="color-scheme"][content="dark"]) .theme-toggle .when-light { display: none; }
 
-/* fuel prices overview */
-.prices { margin-bottom: 2rem; }
-.section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: .75rem; }
-.price-grid { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr)); }
-@media (max-width: 480px) { .price-tile { padding: .75rem; } .price-value { font-size: 1.375rem; } .price-meta { font-size: .8125rem; } }
-.price-tile { border-radius: calc(var(--radius) + 4px); border: 2px solid var(--price-accent); background: var(--price-bg); color: var(--price-fg); padding: .875rem 1rem; }
-.price-name { font-size: .9375rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
-.price-value { margin-top: .125rem; font-size: 1.75rem; font-weight: 800; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.price-unit { font-size: 1rem; font-weight: 600; }
-.price-meta { margin-top: .25rem; font-size: .875rem; }
-.prices > .price-meta { color: var(--muted-foreground); margin-top: .5rem; }
-.nw { white-space: nowrap; }
-
 /* filters */
 .filters { display: flex; flex-direction: column; gap: .75rem; margin-bottom: 1rem; }
 @media (min-width: 768px) { .filters { flex-direction: row; flex-wrap: wrap; } .filters select { flex: 1 1 11rem; } }

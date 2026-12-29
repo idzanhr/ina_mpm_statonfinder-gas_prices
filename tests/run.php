@@ -355,19 +355,6 @@ test('more than six services: the rest behind "+ još N"', function () use ($row
     $c = Render::card($row([], ['services' => ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']]));
     has('<summary>+ još 2</summary>', $c);
 });
-test('price overview: lowest and highest price per fuel with the refresh date; one price when all agree', function () use ($row, $fuel) {
-    $es = fn(string $p, string $at = '2026-10-24 04:12:00') => $row([$fuel('Eurosuper 95 Class Plus', $p)], ['ina_synced_at' => $at]);
-    $rows = [$es('1.69'), $es('1.69', '2026-10-23 04:00:00'), $es('1.85'), $es('1.92'), // motorway prices differ station to station
-        $row([$fuel('Autoplin', '0.89')], ['ina_synced_at' => '2026-10-24 00:30:00']), $row([$fuel('Autoplin', '0.89')]),
-        $row([$fuel('AdBlue', '0.99')])];
-    $o = Render::priceOverview($rows);
-    has('<h3 class="price-name">Eurosuper 95 Class Plus</h3><p class="price-value"><span class="nw">1,69 €</span> – <span class="nw">1,92 € <span class="price-unit">/ l</span></span></p>'
-        . '<p class="price-meta">najniža – najviša · 24. 10. 2026.</p>', $o);
-    has('<h3 class="price-name">Autoplin</h3><p class="price-value"><span class="nw">0,89 € <span class="price-unit">/ l</span></span></p><p class="price-meta">ista na svim postajama · 24. 10. 2026.</p>', $o);
-    has('Preuzeto s ina.hr 24. 10. 2026. u 04:12', $o);
-    eq(false, str_contains($o, 'AdBlue'));
-    eq('', Render::priceOverview([$row([])]));
-});
 test('map link without coordinates searches INA + name + address', function () {
     eq('https://www.google.com/maps/search/?api=1&query=INA%20%C4%8Cazma%2C%20Hrvatska', Render::mapUrl(['name' => 'Čazma', 'address' => '', 'postal_code' => '', 'city' => '', 'lat' => '', 'lng' => '']));
 });
@@ -388,7 +375,7 @@ echo "AdBlue\n";
 $adRow = fn(array $more) => $more + ['name' => 'Ad', 'address' => '', 'postal_code' => '', 'city' => '', 'county' => '', 'phone' => '', 'lat' => '', 'lng' => '',
     'aliases' => '', 'note' => '', 'ina_url' => '', 'working_hours' => [], 'fuels' => [], 'services' => [], 'adblue_pump' => 0, 'ina_synced_at' => '2026-10-24 04:00:00',
     'status' => 'open', 'status_note' => '', 'closed_from' => '', 'closed_until' => ''];
-test('AdBlue is listed and filterable but never priced (card, sort data, overview, stations.json)', function () use ($adRow) {
+test('AdBlue is listed and filterable but never priced (card, sort data, stations.json)', function () use ($adRow) {
     $s = $adRow(['fuels' => [['name' => 'Eurodiesel', 'cat' => 'ed', 'price' => '1.60', 'prev' => '', 'changed_at' => ''],
         ['name' => 'AdBlue', 'cat' => 'adblue', 'price' => '0.99', 'prev' => '1.05', 'changed_at' => '2026-10-23 00:00:00']]]);
     $c = Render::card($s, '2026-10-24');
@@ -396,7 +383,6 @@ test('AdBlue is listed and filterable but never priced (card, sort data, overvie
     has('data-fuels="ed adblue"', $c);
     has('data-prices="{&quot;ed&quot;:1.6}"', $c);
     eq(false, str_contains($c, '0,99'));
-    eq(false, str_contains(Render::priceOverview([$s]), 'AdBlue'));
     $m = Stations::find((int) Db::one("SELECT id FROM stations WHERE name = 'Murter'")['id']);
     Db::exec('UPDATE stations SET fuels = ? WHERE id = ?', [json_encode([['name' => 'AdBlue', 'cat' => 'adblue', 'price' => '0.99', 'prev' => '', 'changed_at' => '']]), $m['id']]);
     $pub = array_column(Stations::publicRows(), null, 'name')['Murter'];
